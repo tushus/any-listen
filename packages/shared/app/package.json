@@ -2,6 +2,9 @@
   "name": "@shared/app",
   "type": "module",
   "types": "./types.d.ts",
+  "scripts": {
+    "test": "node --test --experimental-strip-types \"modules/**/*.test.ts\""
+  },
   "dependencies": {
     "@any-listen/common": "workspace:@shared/common@*",
     "@any-listen/i18n": "workspace:@shared/i18n@*",
