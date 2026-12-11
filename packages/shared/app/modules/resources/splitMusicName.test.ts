@@ -18,8 +18,12 @@ test('D1 多段横杠不截断：01 - 周杰伦 - 晴天 - Live版 保留全部�
   assert.deepEqual(candidates[1], { name: '周杰伦、晴天', singer: 'Live版' })
 })
 
-test('D2 歌名自带横杠：有 singer 时不拆', () => {
-  assert.deepEqual(splitMusicName('Blink-182 - All The Small Things', 'Blink-182'), [])
+test('D2 有 singer 时只保留歌手对得上的那一侧', () => {
+  // 标签歌手能对上其中一侧时，就用那一侧（修的是"只有 artist 标签、没有 title 标签"的文件名兜底）
+  assert.deepEqual(splitMusicName('Blink-182 - All The Small Things', 'Blink-182'), [
+    { name: 'All The Small Things', singer: 'Blink-182' },
+  ])
+  // 两侧都对不上标签歌手时依旧不拆，避免把标题里的横杠当分隔符
   assert.deepEqual(splitMusicName('Love Me - Live', 'The Beatles'), [])
   // 改之前：name="Blink", singer="182"
 })
