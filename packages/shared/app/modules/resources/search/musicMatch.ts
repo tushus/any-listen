@@ -49,8 +49,10 @@ export const splitSingerTokens = (singer?: string | null): string[] =>
     .filter((s) => s.length > 0)
 
 // 与原实现一致：多歌手排序后拼成稳定串，用于"整串相同"的判定
+// 注意用不带 /g 的副本做 test：带 /g 的 test 会改 lastIndex，连续调用会漏判（匹配结果随调用顺序变化）
+const HAS_SINGER_SEPARATOR_RXP = new RegExp(SINGER_SPLIT_RXP.source, 'i')
 const sortSingle = (singer?: string | null) =>
-  typeof singer == 'string' && SINGER_SPLIT_RXP.test(singer)
+  typeof singer == 'string' && HAS_SINGER_SEPARATOR_RXP.test(singer)
     ? splitSingerNames(singer)
         .sort((a, b) => a.localeCompare(b))
         .join('、')
