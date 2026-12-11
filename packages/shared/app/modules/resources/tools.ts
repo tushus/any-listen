@@ -1,4 +1,5 @@
 import { findMusic as findMusicByExt } from './search/music'
+import { buildMusicSearchCandidates } from './splitMusicName'
 import { buildExtSourceId, getExtSource } from './utils'
 
 const findSourceMusic = async <T>(
@@ -49,13 +50,14 @@ const handleFindMusic = async <T>(
       [...excludeList]
     )
   } catch {}
-  if (musicInfo.name.includes('-')) {
-    const [name, singer] = musicInfo.name.split('-').map((val) => val.trim())
+  // 拆分兜底：多段横杠不截断、全角分隔符同样拆、已有 singer 时不再猜、两种顺序都试（D1/D2/D3/D5）
+  // 文件名兜底的条件也在这里修正（D4），并且会去重、跳过纯编号垃圾文件名（D16）
+  for (const candidate of buildMusicSearchCandidates(musicInfo)) {
     try {
       return await findSourceMusic<T>(
         {
-          name,
-          singer,
+          name: candidate.name,
+          singer: candidate.singer,
           albumName: musicInfo.albumName,
           interval: musicInfo.interval,
         },
@@ -63,64 +65,6 @@ const handleFindMusic = async <T>(
         [...excludeList]
       )
     } catch {}
-    try {
-      return await findSourceMusic<T>(
-        {
-          name: singer,
-          singer: name,
-          albumName: musicInfo.albumName,
-          interval: musicInfo.interval,
-        },
-        handler,
-        [...excludeList]
-      )
-    } catch {}
-  }
-  let fileName = musicInfo.rawName
-  if (fileName) {
-    fileName = fileName.substring(0, fileName.lastIndexOf('.'))
-    if (fileName != musicInfo.name) {
-      if (fileName.includes('-')) {
-        const [name, singer] = fileName.split('-').map((val) => val.trim())
-        try {
-          return await findSourceMusic<T>(
-            {
-              name,
-              singer,
-              albumName: musicInfo.albumName,
-              interval: musicInfo.interval,
-            },
-            handler,
-            [...excludeList]
-          )
-        } catch {}
-        try {
-          return await findSourceMusic<T>(
-            {
-              name: singer,
-              singer: name,
-              albumName: musicInfo.albumName,
-              interval: musicInfo.interval,
-            },
-            handler,
-            [...excludeList]
-          )
-        } catch {}
-      } else {
-        try {
-          return await findSourceMusic<T>(
-            {
-              name: fileName,
-              singer: '',
-              albumName: musicInfo.albumName,
-              interval: musicInfo.interval,
-            },
-            handler,
-            [...excludeList]
-          )
-        } catch {}
-      }
-    }
   }
 
   throw new Error('source not found')
