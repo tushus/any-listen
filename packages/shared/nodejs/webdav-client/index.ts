@@ -93,10 +93,27 @@ const buildFileItems = (list: LsResp[], path: string): WebDAVItem[] => {
  * (`&` looks like a query separator to gateways/proxies) and makes those files fail to load.
  * Already-encoded paths are decoded per segment and re-encoded, so this is idempotent.
  */
+/**
+ * Encode each WebDAV path segment.
+ * Keep common filename punctuation literal because some CDNs (such as novelcraft)
+ * may reject percent-encoded forms like %2C and %28.
+ * Spaces, non-ASCII characters, and URL delimiters such as &, =, ?, and # remain encoded.
+ */
+const encodePathSegment = (segment: string): string => {
+  return encodeURIComponent(safeDecode(segment))
+    .replace(/%2C/gi, ',')   // ,
+    .replace(/%28/gi, '(')   // (
+    .replace(/%29/gi, ')')   // )
+    .replace(/%21/gi, '!')   // !
+    .replace(/%2A/gi, '*')   // *
+    .replace(/%27/gi, "'")  // '
+    .replace(/%3B/gi, ';')   // ;
+}
+
 const normalizePath = (path: string): string =>
   path
     .split('/')
-    .map((segment) => encodeURIComponent(safeDecode(segment)))
+    .map((segment) => encodePathSegment(segment))
     .join('/')
 
 /**
