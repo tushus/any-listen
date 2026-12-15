@@ -1,3 +1,4 @@
+
 export interface Ls {
   '?xml': string
   multistatus: Multistatus
@@ -9,7 +10,12 @@ export interface Multistatus {
 
 export interface Response {
   href: string
-  propstat: Propstat
+  propstat: Propstat[]
+}
+
+export interface ParsedResponse {
+  href: string
+  prop: Prop
 }
 
 export interface Propstat {
